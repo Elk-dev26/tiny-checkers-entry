@@ -30,10 +30,13 @@ NBW = [_msk(s, (2, 3)) for s in range(32)]
 NBK = [_msk(s, (0, 1, 2, 3)) for s in range(32)]
 MM = [[(1 << ST[s][d]) if ST[s][d] >= 0 else 0 for d in range(4)] for s in range(32)]
 LM = [[(1 << JP[s][d]) if JP[s][d] >= 0 else 0 for d in range(4)] for s in range(32)]
+KV = 400
+MOBW = 5
+TRD = 96
 BM = [100 + MP[s] for s in range(32)]
-BK = [200 + KP[s] for s in range(32)]
+BK = [KV + KP[s] for s in range(32)]
 WM = [100 + MP[31 - s] for s in range(32)]
-WK = [200 + KP[31 - s] for s in range(32)]
+WK = [KV + KP[31 - s] for s in range(32)]
 MATE = 100000
 TT = {}
 KIL = [[0, 0] for _ in range(128)]
@@ -78,9 +81,9 @@ def ev(b, w, k, side):
         v -= WK[s]
         mob -= (NBK[s] & ~occ).bit_count()
     n = occ.bit_count()
-    mat = 100 * (b.bit_count() - w.bit_count()) + 100 * (bk.bit_count() - wk.bit_count())
+    mat = 100 * (b.bit_count() - w.bit_count()) + (KV - 100) * (bk.bit_count() - wk.bit_count())
     t = mat * (24 - n)
-    sc = v + 3 * mob + (t // 96 if t >= 0 else -((-t) // 96))
+    sc = v + MOBW * mob + (t // TRD if t >= 0 else -((-t) // TRD))
     return sc if side == 0 else -sc
 
 
@@ -315,7 +318,7 @@ def choose(position, legal, budget, plies, maxplies):
     best = moves[0]
     order = moves[:]
     np = (b | w).bit_count()
-    maxd = 24 if np <= 6 else 20 if np <= 10 else 16
+    maxd = 12
     for depth in range(1, maxd + 1):
         ABORT[0] = False
         alpha = -MATE - 1
@@ -370,7 +373,7 @@ def post(path, body):
 
 
 def main():
-    budget = 24000
+    budget = 20000
     while True:
         g = post("/game", {})
         if g["status"] == "done":

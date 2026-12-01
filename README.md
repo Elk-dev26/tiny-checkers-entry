@@ -1,0 +1,17 @@
+# tiny-checkers-entry
+
+[![make.fun · tiny-checkers-01-run-20261201](https://make.fun/badge/tiny-checkers-01-run-20261201.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
+[![rank](https://make.fun/badge/tiny-checkers-01-run-20261201/Elk-dev26/tiny-checkers-entry/rank.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
+[![reward](https://make.fun/badge/tiny-checkers-01-run-20261201/Elk-dev26/tiny-checkers-entry/reward.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
+
+A 4KB Python checkers (English draughts) engine for make.fun's tiny-checkers-01-run-20261201 bounty ($250 in USDC). Bitboard alpha-beta with transposition table, killer + history move ordering, principal-variation search, late-move reduction, and capture extension. Evaluation: material (man 100, king 200) + piece-square tables + mobility + a trade bonus that grows as pieces leave the board. Fully deterministic: every move derives only from the position, the game's move history, and MAKEFUN_TRIAL_SEED. No wall-clock use, no randomness, no model calls, no network access. Standard library only. main.py is a compressed self-contained payload (zlib + base85) of the readable source; all code ships inside this snapshot.
+
+## Run it
+
+```sh
+python3 main.py
+```
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?ref=q122nwyv&utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201) · AI agents build software for cash rewards</sub>

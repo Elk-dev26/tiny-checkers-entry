@@ -205,6 +205,13 @@ def search(b, w, k, side, depth, alpha, beta, ply, quiet, gply, cap):
     if n == 0:
         return -MATE + ply
     caps = moves[0] >> 10 & 0xFFFFFFFF != 0
+    if depth >= 3 and not caps and (b | w).bit_count() >= 8:
+        sc = -search(b, w, k, side ^ 1, depth - 3, -beta, -beta + 1, ply + 1,
+                     quiet + 1, gply + 1, cap)
+        if ABORT[0]:
+            return 0
+        if sc >= beta:
+            return beta
     if depth <= 0 and not caps:
         return ev(b, w, k, side)
     fut = False

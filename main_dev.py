@@ -114,28 +114,6 @@ def gencap(b, w, k, side, out):
     return n
 
 
-def anymove(b, w, k, side):
-    us = b if side == 0 else w
-    occ = b | w
-    bk = us & k
-    m = bk
-    while m:
-        l = m & -m
-        s = l.bit_length() - 1
-        m ^= l
-        if NBK[s] & ~occ:
-            return True
-    m = us ^ bk
-    nb = NBB if side == 0 else NBW
-    while m:
-        l = m & -m
-        s = l.bit_length() - 1
-        m ^= l
-        if nb[s] & ~occ:
-            return True
-    return False
-
-
 def gen(b, w, k, side, out):
     n = gencap(b, w, k, side, out)
     if n:
@@ -201,39 +179,6 @@ def domove(b, w, k, side, m):
     return nb, nw, nk
 
 
-def qsearch(b, w, k, side, alpha, beta, ply, gply, cap):
-    NODES[0] += 1
-    if NODES[0] >= LIMIT[0]:
-        ABORT[0] = True
-        return 0
-    if gply >= cap:
-        return 0
-    if ply >= 128:
-        return ev(b, w, k, side)
-    stand = ev(b, w, k, side)
-    if stand >= beta:
-        return beta
-    if stand > alpha:
-        alpha = stand
-    moves = []
-    n = gencap(b, w, k, side, moves)
-    if n == 0:
-        if not anymove(b, w, k, side):
-            return -MATE + ply
-        return alpha
-    moves.sort(key=lambda m: (m >> 10).bit_count(), reverse=True)
-    for m in moves:
-        nb, nw, nk = domove(b, w, k, side, m)
-        sc = -qsearch(nb, nw, nk, side ^ 1, -beta, -alpha, ply + 1, gply + 1, cap)
-        if ABORT[0]:
-            return 0
-        if sc > alpha:
-            alpha = sc
-            if alpha >= beta:
-                break
-    return alpha
-
-
 def search(b, w, k, side, depth, alpha, beta, ply, quiet, gply, cap):
     NODES[0] += 1
     if NODES[0] >= LIMIT[0]:
@@ -255,17 +200,13 @@ def search(b, w, k, side, depth, alpha, beta, ply, quiet, gply, cap):
         if ent[2] == 1 or (ent[2] == 2 and s >= beta) or (ent[2] == 3 and s <= alpha):
             return s
         ttm = ent[3]
-    if depth <= 0:
-        return qsearch(b, w, k, side, alpha, beta, ply, gply, cap)
-    if depth == 1:
-        e = ev(b, w, k, side)
-        if e + 120 < alpha:
-            return qsearch(b, w, k, side, alpha, beta, ply, gply, cap)
     moves = []
     n = gen(b, w, k, side, moves)
     if n == 0:
         return -MATE + ply
     caps = moves[0] >> 10 & 0xFFFFFFFF != 0
+    if depth <= 0 and not caps:
+        return ev(b, w, k, side)
     fut = False
     fe = 0
     if depth == 2 and not caps:
@@ -289,7 +230,7 @@ def search(b, w, k, side, depth, alpha, beta, ply, quiet, gply, cap):
         else:
             s = HIS[side * 1024 + (m & 1023)]
         scored.append((s, m))
-    scored.sort(reverse=True)
+    scored.sort(key=lambda p: p[0], reverse=True)
     a0 = alpha
     best = -MATE - 1
     bm = scored[0][1]
